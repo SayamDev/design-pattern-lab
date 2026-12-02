@@ -27,6 +27,18 @@ test("04 Prototype clones nested mutable data", () => {
 });
 test("05 Singleton returns one instance", () => assert.equal(AppConfig.get(), AppConfig.get()));
 test("06 Adapter converts pounds to pence", () => assert.equal(new PaymentAdapter(new OldPayments()).payPounds(1.25), "charged:125"));
+test("06b Adapter rejects negative and non-finite pounds before charging", () => {
+  let charges = 0;
+  class SpyPayments extends OldPayments { chargePence(pence: number) { charges++; return super.chargePence(pence); } }
+  const adapter = new PaymentAdapter(new SpyPayments());
+  for (const bad of [NaN, Infinity, -Infinity, -1, -0.001]) {
+    assert.throws(() => adapter.payPounds(bad), { name: "RangeError", message: /finite, non-negative/ }, `should reject ${bad}`);
+    assert.equal(charges, 0, `chargePence must not run for ${bad}`);
+  }
+  assert.equal(adapter.payPounds(0), "charged:0");
+  assert.equal(adapter.payPounds(-0), "charged:0");
+  assert.equal(charges, 2);
+});
 test("07 Bridge separates message from transport", () => assert.equal(new Notification(new EmailChannel()).notify("hi"), "email:hi"));
 test("08 Composite totals leaves and groups", () => assert.equal(new MenuGroup([new MenuItem(2), new MenuGroup([new MenuItem(3)])]).price(), 5));
 test("09 Decorator layers formatting", () => assert.equal(new ItalicText(new BoldText(new PlainText("hi"))).render(), "***hi***"));
