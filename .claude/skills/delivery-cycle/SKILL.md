@@ -1,9 +1,15 @@
 ---
 name: delivery-cycle
 description: Run a small software change through estimation, planning, test-first development, verification and retrospective.
+context: fork
+agent: delivery-coordinator
+background: false
+disable-model-invocation: true
 ---
 
-For the requested change:
+Run a single bounded delivery cycle for this request: $ARGUMENTS
+
+The `delivery-coordinator` owns the sequence and may delegate read-only estimation and review to the two specialist agents. For the requested change:
 
 1. Start a tracked cycle: `python3 scripts/stage.py start "short title"`.
 2. **Estimate:** state scope, unknowns and a rough effort range. Record with `python3 scripts/stage.py complete estimate "note"`.
