@@ -101,7 +101,13 @@ export type Handler = (request: { type: string }) => string | undefined;
 export class HandlerChain {
   private handlers: Handler[];
   constructor(handlers: Handler[]) { this.handlers = handlers; }
-  handle(request: { type: string }) { return this.handlers.map(h => h(request)).find(x => x !== undefined) ?? "unhandled"; }
+  handle(request: { type: string }) {
+    for (const handler of this.handlers) {
+      const result = handler(request);
+      if (result !== undefined) return result; // "" is a valid answer; stop here.
+    }
+    return "unhandled";
+  }
 } // Chain of Responsibility.
 
 export interface Action { execute(): void; undo(): void }
