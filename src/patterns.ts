@@ -43,7 +43,10 @@ export class OldPayments { chargePence(pence: number) { return `charged:${pence}
 export class PaymentAdapter {
   private old: OldPayments;
   constructor(old: OldPayments) { this.old = old; }
-  payPounds(pounds: number) { return this.old.chargePence(Math.round(pounds * 100)); }
+  payPounds(pounds: number) {
+    if (!Number.isFinite(pounds) || pounds < 0) throw new RangeError(`pounds must be a finite, non-negative number; got ${pounds}`);
+    return this.old.chargePence(Math.round(pounds * 100));
+  }
 } // Adapter.
 
 export interface MessageChannel { send(text: string): string }
