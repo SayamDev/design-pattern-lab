@@ -43,6 +43,16 @@ test("13 Chain of Responsibility finds a handler", () => {
   const chain = new HandlerChain([r => r.type === "a" ? "A" : undefined, r => r.type === "b" ? "B" : undefined]);
   assert.equal(chain.handle({type:"b"}), "B"); assert.equal(chain.handle({type:"c"}), "unhandled");
 });
+test("13b Chain of Responsibility stops at the first handler that returns a value, even an empty string", () => {
+  let laterCalls = 0;
+  const later = () => { laterCalls++; return "LATER"; };
+  const emptyFirst = new HandlerChain([() => "", later]);
+  assert.equal(emptyFirst.handle({type:"x"}), "");
+  assert.equal(laterCalls, 0, "empty string must stop the chain");
+  const valueFirst = new HandlerChain([() => undefined, () => "B", later]);
+  assert.equal(valueFirst.handle({type:"x"}), "B");
+  assert.equal(laterCalls, 0, "a non-empty value must stop the chain");
+});
 test("14 Command executes and undoes", () => {
   const count = {value:0}; const cmd = new CounterAction(count); cmd.execute(); assert.equal(count.value, 1); cmd.undo(); assert.equal(count.value, 0);
 });

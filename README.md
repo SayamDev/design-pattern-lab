@@ -2,7 +2,7 @@
 
 Small, runnable TypeScript examples of all **23** patterns catalogued in *Design Patterns: Elements of Reusable Object-Oriented Software*. The pasted advice called them the “original 16”; the book contains 23.
 
-Run `npm test` (Node 22.18+; tested with Node 26). Each example has a behaviour test. These are exercises, not a claim that every pattern belongs in production code. For an interview, explain the problem and trade-off of one or two examples clearly.
+Run `npm test` (Node 22.18+; tested with Node 26). The 23 examples have 24 behaviour tests. These are exercises, not a claim that every pattern belongs in production code. For an interview, explain the problem and trade-off of one or two examples clearly. The [Chain of Responsibility delivery note](docs/chain-short-circuit-cycle.md) records one actual test-first change and its trade-off.
 
 ## Claude Code practice
 
